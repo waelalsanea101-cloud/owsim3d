@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OWSIM 3D — الأساس الجغرافي المعاد بناؤه (لوحة متعددة الألوان، أوفلاين)</title>
+<style>
+  html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#0b1220;font-family:"Segoe UI",Tahoma,Arial,sans-serif}
+  #c3d{position:fixed;inset:0;display:block}
+  .panel{position:fixed;background:rgba(10,18,32,.82);color:#e8eef7;border:1px solid #223; border-radius:10px;padding:10px 14px;font-size:13px;backdrop-filter:blur(3px)}
+  #hud{top:10px;right:10px;max-width:330px;line-height:1.7}
+  .hud-title{font-weight:bold;font-size:14px;color:#9fd0ff;margin-bottom:4px}
+  .badge{display:inline-block;background:#16324f;color:#9fd0ff;border-radius:6px;padding:1px 8px;font-size:11px;margin-inline-end:4px}
+  .badge.off{background:#1d3b2a;color:#9ae66e}
+  #layers{top:10px;left:10px;width:230px}
+  .layer-title{font-weight:bold;color:#9fd0ff;margin-bottom:6px}
+  #layers label{display:block;margin:3px 0;cursor:pointer}
+  .layer-legend{margin-top:8px;border-top:1px solid #223;padding-top:6px}
+  .layer-legend div{margin:2px 0;font-size:12px}
+  .sw{display:inline-block;width:12px;height:12px;border-radius:3px;margin-inline-end:6px;vertical-align:middle}
+  #statusbar{bottom:10px;right:10px;left:10px;text-align:center;font-size:12px;color:#bcd}
+  #help{bottom:52px;right:10px;font-size:11.5px;color:#8fa3bd;line-height:1.8}
+  #ctrls{bottom:52px;left:10px}
+  #ctrls select,#ctrls button,#ctrls input[type=range]{background:#16324f;color:#dfeaf7;border:1px solid #2c4a6e;border-radius:6px;padding:4px 8px;font-size:12px;margin:2px}
+  #ctrls button.on{background:#2f6db3}
+  b{color:#cfe6ff}
+</style>
+</head>
+<body>
+<canvas id="c3d"></canvas>
+
+<div id="hud" class="panel">
+  <div class="hud-title">OWSIM 3D — منظور الأساس الجغرافي ثلاثي الأبعاد</div>
+  <div class="hud-line"><span class="badge off">أوفلاين 100%</span><span class="badge">ارتفاعات حقيقية من 02_VERTICAL</span></div>
+  <div>المركز: <b id="h-c">-</b> | البعد: <b id="h-d">-</b> م</div>
+  <div>بلاطات محمّلة: <b id="h-t">0</b> | مبانٍ معروضة: <b id="h-b">0</b></div>
+  <div>تغطية الارتفاع: <b id="h-h">-</b> | FPS: <b id="h-f">-</b></div>
+  <div class="hud-line small" style="color:#8fa3bd;font-size:11px">المصدر: قاعدة تشغيلية محلية + FGIC Roof_Height + Microsoft Height + OSM Levels — لا رسم يدوي</div>
+</div>
+
+<div id="layers" class="panel">
+  <div class="layer-title">الطبقات</div>
+  <label><input type="checkbox" id="l-bld" checked> مباني ثلاثية الأبعاد (بالارتفاع)</label>
+  <label><input type="checkbox" id="l-flat" checked> مبانٍ بلا ارتفاع موثق (عرض 3.4م)</label>
+  <label><input type="checkbox" id="l-bnd" checked> حدود الإمارات السبع</label>
+  <label><input type="checkbox" id="l-grid"> شبكة الأرض</label>
+  <div class="layer-legend">
+    <div><i class="sw" style="background:#f1dfbc"></i> فلل/منخفض — كريمي دافئ</div>
+    <div><i class="sw" style="background:#f4f7f8"></i> سكني متوسط — أبيض نقي</div>
+    <div><i class="sw" style="background:#9cc4e7"></i> أبراج — أزرق زجاجي</div>
+    <div><i class="sw" style="background:#c3d3e3"></i> إداري/تجاري — أزرق رمادي</div>
+    <div><i class="sw" style="background:#d3e3cf"></i> إكسنت نعناعي</div>
+    <div><i class="sw" style="background:#c1c5cb"></i> صناعي/مستودعات — رمادي</div>
+    <div><i class="sw" style="background:#df8c48"></i> سقف طيني برتقالي (~20% من المنخفض)</div>
+    <div><i class="sw" style="background:#7d94ab"></i> حد إمارة</div>
+    <div style="color:#8fa3bd;font-size:11px">لوحة v3 متعددة الألوان — أرض محايدة فاتحة وإضاءة ظل قوية لوضوح الملامح</div>
+    <div style="color:#8fa3bd;font-size:11px">المباني بلا ارتفاع موثق تُعرض بارتفاع افتراضي 3.4م — البيانات الأصلية تبقى كما هي والنسبة الحقيقية في شريط المعلومات</div>
+  </div>
+</div>
+
+<div id="ctrls" class="panel">
+  <button id="b-mode" class="on">3D منظور</button>
+  <select id="s-goto">
+    <option value="">— الانتقال إلى —</option>
+    <option value="burj">بور خليفة — دبي</option>
+    <option value="AE01">أبوظبي</option>
+    <option value="AE01b">العين</option>
+    <option value="AE02">دبي</option>
+    <option value="AE03">الشارقة</option>
+    <option value="AE04">عجمان</option>
+    <option value="AE05">أم القيوين</option>
+    <option value="AE06">رأس الخيمة</option>
+    <option value="AE07">الفجيرة</option>
+  </select>
+  <label style="font-size:12px">مضاعف الارتفاع: <span id="exv">×1</span></label>
+  <input type="range" id="ex" min="1" max="5" step="1" value="1" style="width:110px">
+</div>
+
+<div id="help" class="panel">
+  سحب الفأرة: تدوير المنظور · عجلة الفأرة: تقريب/إبعاد · السحب بالزر الأيمن أو WASD: تحريك المركز
+</div>
+
+<div id="statusbar" class="panel"><span id="sb">جارٍ التحميل…</span></div>
+
+<script src="three.min.js"></script>
+<script src="viewer3d.js"></script>
+</body>
+</html>

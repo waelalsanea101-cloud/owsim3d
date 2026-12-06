@@ -1,0 +1,57 @@
+{
+ "v": "owb3d-v1",
+ "generated": "2026-12-05T02:47:26Z",
+ "format": {
+  "tile": "z{z}/{x}/{y}.b3d.gz (gzip JSON)",
+  "fields": "c=ring lonlat, h=meters, hs=height source, src=footprint source, em=emirate_code",
+  "cap": 30000,
+  "zooms": [
+   10,
+   11,
+   12
+  ],
+  "cap_selection": "with-height features first (DB rowid order), then no-height features (DB rowid order)"
+ },
+ "height_join": {
+  "policy": "FGIC Roof_Height -> FGIC Storey*3.2 | MICROSOFT Height | OSM levels*3.0",
+  "joined_files": {
+   "FGIC": 221392,
+   "MICROSOFT": 925426,
+   "OSM": 34905
+  },
+  "records": 2293763,
+  "with_height": 1181715,
+  "pct": 51.52,
+  "by_source": {
+   "FGIC": {
+    "total": 773698,
+    "with_height": 221392
+   },
+   "OSM": {
+    "total": 594639,
+    "with_height": 34897
+   },
+   "MICROSOFT": {
+    "total": 925426,
+    "with_height": 925426
+   }
+  }
+ },
+ "tiles": {
+  "z10": {
+   "count": 96,
+   "features": 796450,
+   "capped": 3186066
+  },
+  "z11": {
+   "count": 262,
+   "features": 1341199,
+   "capped": 2645803
+  },
+  "z12": {
+   "count": 700,
+   "features": 2311941,
+   "capped": 1678547
+  }
+ }
+}
